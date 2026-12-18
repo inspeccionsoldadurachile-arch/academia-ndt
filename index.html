@@ -135,6 +135,30 @@ nav.tabs button::after{content:"";width:0;height:3px;border-radius:2px;backgroun
 .ring circle{fill:none;stroke-width:10}
 .ring .bg{stroke:var(--line)}
 .ring .fg{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 900ms var(--ease)}
+.side-brand{display:none}
+/* ---- Escritorio: barra lateral y contenido horizontal ---- */
+@media (min-width:1000px){
+  body{padding-left:240px}
+  nav.tabs{top:0;bottom:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--line);padding:0}
+  nav.tabs .in{display:flex;flex-direction:column;gap:4px;padding:24px 14px;max-width:none;margin:0}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;border-radius:10px;font-size:.95rem}
+  nav.tabs button.on{background:var(--bg)}
+  nav.tabs button::after{display:none}
+  nav.tabs button.on svg{transform:none}
+  .app{max-width:1240px;padding:36px 48px 56px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;align-items:start}
+  .app>*{grid-column:1/-1}
+  .app>header.top{display:none}
+  .app[data-v=narrow]>*{grid-column:2/6}
+  .app[data-v=home]>.card{grid-column:span 2;height:100%}
+  .app[data-v=home]>.card .btn{margin-top:auto}
+  h1{font-size:2.6rem}
+  .stack:has(>.route),.stack:has(>.lesson){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .stack:has(>.route)>.eyebrow{grid-column:1/-1}
+  .stats{max-width:640px}
+  .app>.back{justify-self:start}
+  .app[data-v=practice]>.card .btn{align-self:flex-start;padding-inline:40px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -142,6 +166,7 @@ nav.tabs button::after{content:"";width:0;height:3px;border-radius:2px;backgroun
 <body>
 <div class="app" id="app"></div>
 <nav class="tabs" aria-label="Secciones"><div class="in">
+  <div class="side-brand"><div class="mark">ISC</div><div><div class="eyebrow">Inspección Soldadura Chile</div><strong>Academia NDT</strong></div></div>
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</button>
   <button data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Aprender</button>
   <button data-tab="practice"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>Práctica</button>
@@ -306,6 +331,7 @@ function render(dir){
   else if(t==="practice") h=practiceView();
   else if(t==="sim") h=simView();
   else h=profileView();
+  app.dataset.v=view.lab?"lab":(view.quiz||view.lesson!==undefined||t==="sim"||t==="profile")?"narrow":t;
   app.innerHTML=h; app.classList.remove("enter-fwd","enter-back"); if(dir){void app.offsetWidth; app.classList.add("enter-"+dir);} bind(); animateBars();
 }
 
