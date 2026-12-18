@@ -1,5 +1,5 @@
 // Cambia la versión al publicar contenido nuevo para que los celulares actualicen.
-const CACHE = "academia-ndt-v3";
+const CACHE = "academia-ndt-v4";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "simulador.js", "ut-lab.js", "data/simulador-gratis.json",
   "img/grieta-longitudinal.jpg", "img/grieta-transversal.jpg", "img/grieta-crater.jpg", "img/porosidad-superficial.jpg",
   "img/perforacion.jpg", "img/falta-penetracion.jpg", "img/inclusion-escoria.jpg", "img/porosidad-interna.jpg"];

@@ -58,6 +58,17 @@ const attF = (m, f) => UT_MAT[m].a * (f / 5); // dB/mm aprox.
 .lab-note{font-size:.85rem;border-left:3px solid var(--steel);padding:4px 0 4px 10px}
 .lab-note.warn{border-color:var(--dye)}
 .gbtn{display:flex;gap:6px}.gbtn button{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 0;font:600 .8rem var(--mono)}
+.lab-grid,.lab-vis,.lab-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:1000px){
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:28px;align-items:start}
+.lab-vis{position:sticky;top:24px}
+.lab-side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lab-home{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lab-home>.eyebrow,.lab-home>p{grid-column:1/-1}
+.lab-home .lab-tool{grid-template-columns:1fr;align-content:start;padding:20px;gap:12px}
+.lab-home .lab-tool .ic{width:56px;height:56px}
+.lab-home .lab-tool .chev{display:none}
+}
 .lab-h{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 `;
   document.head.appendChild(st);
@@ -92,7 +103,7 @@ const outBox = (label, val, wide) => `<div class="${wide ? "wide" : ""}"><span>$
 
 /* ---------- Vistas ---------- */
 function labHomeCards() {
-  return `<section class="stack"><div class="eyebrow">Simuladores virtuales de ensayos</div>
+  return `<section class="stack lab-home"><div class="eyebrow">Simuladores virtuales de ensayos</div>
   <p class="muted">Herramientas interactivas para comprender haces ultrasónicos, A-scan, leyes focales y detección de discontinuidades.</p>
   <button class="lab-tool" data-lab="beam"><div class="ic">HAZ</div><div><h3>Haz ultrasónico</h3><span class="muted" style="font-size:.85rem">Campo cercano, divergencia, ley de Snell y ángulos críticos</span></div><span class="chev">›</span></button>
   <button class="lab-tool" data-lab="as"><div class="ic">A</div><div><h3>Equipo UT virtual (A-scan)</h3><span class="muted" style="font-size:.85rem">Camino sónico, rango, retardo, ganancia, compuerta y materiales</span></div><span class="chev">›</span></button>
@@ -112,17 +123,15 @@ function labBeamView() {
   const b = LAB.beam;
   let h = `<section class="stack"><div class="eyebrow">UT · Simulador 1</div><h1>Haz ultrasónico</h1>${lseg("beam", "mode", [["recto", "Palpador recto"], ["angular", "Palpador angular (Snell)"]])}</section>`;
   if (b.mode === "recto") {
-    h += `<section class="stack"><canvas id="cv-beam" class="lab-cv" aria-label="Campo del haz ultrasónico"></canvas>
-    <div class="lab-ctrl">${lsel("beam", "mat", "Material", matOpts(), {full: true})}
+    h += `<section class="lab-grid"><div class="lab-vis"><canvas id="cv-beam" class="lab-cv" aria-label="Campo del haz ultrasónico"></canvas>
+    <div class="lab-out" id="out-beam"></div></div><div class="lab-side"><div class="lab-ctrl">${lsel("beam", "mat", "Material", matOpts(), {full: true})}
     ${lsl("beam", "f", "Frecuencia", 0.5, 15, 0.25, "MHz")}${lsl("beam", "D", "Diámetro del cristal", 3, 30, 0.5, "mm")}</div>
-    <div class="lab-out" id="out-beam"></div>
     <p class="lab-note"><b>Qué observar:</b> el campo cercano (zona de interferencias) crece con el diámetro y la frecuencia. Pasado el campo cercano el haz se abre: más frecuencia o más diámetro = menos divergencia. La curva de la derecha es la presión en el eje: el último máximo marca el fin del campo cercano.</p></section>`;
   } else {
-    h += `<section class="stack"><canvas id="cv-beam" class="lab-cv" aria-label="Refracción en la interfaz zapata-pieza"></canvas>
-    <div class="lab-ctrl">${lsel("beam", "wedge", "Zapata", [["acril", "Acrílico (2730 m/s)"], ["rexo", "Rexolite (2330 m/s)"]])}${lsel("beam", "mat", "Pieza", matOpts(true))}
+    h += `<section class="lab-grid"><div class="lab-vis"><canvas id="cv-beam" class="lab-cv" aria-label="Refracción en la interfaz zapata-pieza"></canvas>
+    <div class="lab-out" id="out-beam"></div></div><div class="lab-side"><div class="lab-ctrl">${lsel("beam", "wedge", "Zapata", [["acril", "Acrílico (2730 m/s)"], ["rexo", "Rexolite (2330 m/s)"]])}${lsel("beam", "mat", "Pieza", matOpts(true))}
     ${lsl("beam", "inc", "Ángulo de incidencia en la zapata", 0, 80, 0.5, "°", {full: true})}</div>
-    <div class="lab-out" id="out-beam"></div>
-    <p class="lab-note"><b>Qué observar:</b> bajo el 1er ángulo crítico viajan dos ondas (longitudinal y transversal). Entre el 1er y el 2º ángulo crítico solo queda la transversal: esa es la zona de trabajo de los palpadores angulares de 45°, 60° y 70° en acero.</p></section>`;
+    <p class="lab-note"><b>Qué observar:</b> bajo el 1er ángulo crítico viajan dos ondas (longitudinal y transversal). Entre el 1er y el 2º ángulo crítico solo queda la transversal: esa es la zona de trabajo de los palpadores angulares de 45°, 60° y 70° en acero.</p></div></section>`;
   }
   return h;
 }
@@ -130,11 +139,12 @@ function labBeamView() {
 function labAsView() {
   const a = LAB.as, ang = a.pt !== "0";
   return `<section class="stack"><div class="eyebrow">UT · Simulador 2</div><h1>Equipo UT virtual</h1>
-  <p class="muted">Mueve el palpador sobre la pieza, ajusta el equipo y mide con la compuerta.</p>
+  <p class="muted">Mueve el palpador sobre la pieza, ajusta el equipo y mide con la compuerta.</p></section>
+  <section class="lab-grid"><div class="lab-vis">
   <canvas id="cv-as-sec" class="lab-cv" aria-label="Corte de la pieza con palpador y reflector"></canvas>
   <canvas id="cv-as-scr" class="lab-cv lab-scr" aria-label="Pantalla A-scan"></canvas>
-  <div class="lab-out" id="out-as"></div>
   <div class="lab-ctrl">${lsl("as", "xp", "Posición del palpador", 0, 200, 0.5, "mm", {full: true})}</div>
+  <div class="lab-out" id="out-as"></div></div><div class="lab-side">
   <div class="lab-h">Ganancia (atenuador)</div>
   <div class="lab-ctrl">${lsl("as", "gain", "Ganancia", 0, 90, 0.5, "dB", {full: true})}
   <div class="gbtn full"><button data-gain="-6">−6 dB</button><button data-gain="-1">−1</button><button data-gain="1">+1</button><button data-gain="6">+6 dB</button></div></div>
@@ -150,14 +160,15 @@ function labAsView() {
   <div class="lab-ctrl">${lsel("as", "refl", "Tipo", [["none", "Sin reflector"], ["sdh", "Taladro lateral (SDH)"], ["fbh", "Agujero fondo plano (FBH)"]], {full: true})}
   ${lsl("as", "rx", "Posición X", 0, 200, 0.5, "mm")}${lsl("as", "rz", "Profundidad", 1, a.T - 1, 0.5, "mm")}${lsl("as", "rd", "Diámetro", 0.5, 10, 0.5, "mm", {full: true})}</div>
   <p class="lab-note"><b>Prueba esto:</b> ${ang ? "mueve el palpador hasta maximizar el eco del SDH: la compuerta te da camino sónico, profundidad y distancia superficial (desde el punto índice). Pasa el reflector a la 2ª pierna y mira cómo cambia el cálculo de profundidad." : "observa los ecos múltiples de fondo. Cambia la velocidad del equipo y verás que los ecos se corren: medir con la velocidad equivocada da espesores falsos. Sube 6 dB y la amplitud se duplica."}</p>
-  </section>`;
+  </div></section>`;
 }
 
 function labPaView() {
   const p = LAB.pa, laws = paLaws();
   const maxLaw = Math.max(0, laws.length - 1);
   return `<section class="stack"><div class="eyebrow">UT · Simulador 3</div><h1>Phased Array</h1>
-  ${lseg("pa", "scan", [["S", "Sectorial (S-scan)"], ["E", "Lineal (E-scan)"]])}
+  ${lseg("pa", "scan", [["S", "Sectorial (S-scan)"], ["E", "Lineal (E-scan)"]])}</section>
+  <section class="lab-grid"><div class="lab-vis">
   <canvas id="cv-pa" class="lab-cv" aria-label="Geometría phased array con abanico de ángulos"></canvas>
   <div class="row"><button class="btn" data-pa-fire style="flex:1">▶ Disparar ley focal</button><button class="btn ghost" data-pa-img>${p.img === "si" ? "Ocultar imagen" : "Ver imagen"}</button></div>
   <div class="lab-ctrl">${lsl("pa", "law", p.scan === "S" ? "Ley focal (ángulo)" : "Ley focal (grupo)", 0, maxLaw, 1, "", {full: true})}</div>
@@ -165,7 +176,7 @@ function labPaView() {
   <canvas id="cv-pa-del" class="lab-cv" aria-label="Retardos de la ley focal"></canvas>
   <div class="lab-h">A-scan de la ley seleccionada</div>
   <canvas id="cv-pa-as" class="lab-cv lab-scr" aria-label="A-scan de la ley focal"></canvas>
-  <div class="lab-out" id="out-pa"></div>
+  <div class="lab-out" id="out-pa"></div></div><div class="lab-side">
   <div class="lab-h">Barrido</div>
   <div class="lab-ctrl">${p.scan === "S" ? `${lsl("pa", "a0", "Ángulo inicial", p.wedge === "si" ? 30 : -80, 85, 1, "°", {re: true})}${lsl("pa", "a1", "Ángulo final", p.wedge === "si" ? 30 : -80, 85, 1, "°", {re: true})}${lsl("pa", "astep", "Paso angular", 0.5, 5, 0.5, "°", {re: true, full: true})}`
     : `${lsl("pa", "ang", "Ángulo fijo", p.wedge === "si" ? 30 : -60, 80, 1, "°", {full: true})}`}
@@ -180,7 +191,7 @@ function labPaView() {
   <div class="lab-ctrl">${lsel("pa", "mat", "Material", matOpts(true))}${lsel("pa", "wave", "Onda en la pieza", [["S", "Transversal (S)"], ["L", "Longitudinal (L)"]])}
   ${lsl("pa", "T", "Espesor", 5, 80, 1, "mm", {re: true, full: true})}${lsl("pa", "rx", "Reflector X", -20, 150, 0.5, "mm")}${lsl("pa", "rz", "Reflector prof.", 1, p.T - 1, 0.5, "mm")}</div>
   <p class="lab-note"><b>Qué observar:</b> cada elemento se dispara con un retardo distinto (ley focal) para que todos los frentes de onda lleguen juntos al foco. Al cambiar el ángulo cambia la pendiente de los retardos (direccionamiento); al acercar el foco los retardos se curvan (enfoque). El S-scan repite esto para cada ángulo del abanico.</p>
-  </section>`;
+  </div></section>`;
 }
 
 /* ---------- Eventos ---------- */
