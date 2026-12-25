@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f4a5e">
+<meta name="theme-color" content="#0b1f3a">
 <meta name="description" content="App gratuita de Inspección Soldadura Chile para aprender ensayos no destructivos: lecciones de VT y PT, simulador de examen y simuladores virtuales de ultrasonido (UT y Phased Array).">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Academia NDT">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Academia NDT Chile</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: app móvil de una columna (máx 480px), barra de pestañas inferior fija, tarjetas solo para elementos accionables */
 :root{
@@ -161,7 +161,7 @@ nav.tabs button::after{content:"";width:0;height:3px;border-radius:2px;backgroun
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -335,13 +335,28 @@ function render(dir){
   app.innerHTML=h; app.classList.remove("enter-fwd","enter-back"); if(dir){void app.offsetWidth; app.classList.add("enter-"+dir);} bind(); animateBars();
 }
 
+/* ---------- El error de la semana: cambia solo cada lunes. Agrega más errores a esta lista. ---------- */
+const ERRORES=[
+  {t:"Superficie sucia",img:"error-superficie-sucia",e:"realizar el ensayo con aceite, grasa, óxido o pintura en la superficie.",c:"el penetrante no ingresa en las discontinuidades.",s:"limpiar y desengrasar antes de aplicar el penetrante, y verificar que la superficie esté seca.",o:"Una buena limpieza es clave para un resultado confiable."},
+  {t:"Revelador en capa gruesa",img:"error-revelador-grueso",e:"cubrir la pieza con una capa espesa de revelador.",c:"puede ocultar indicaciones finas.",s:"agitar el envase y aplicar una capa fina y uniforme.",o:"Más revelador no es más sensibilidad."},
+  {t:"Iluminación inadecuada",img:"error-iluminacion",e:"inspeccionar con luz insuficiente.",c:"las indicaciones pueden pasar desapercibidas.",s:"medir la luz sobre la superficie con un luxómetro y cumplir el mínimo de tu norma y procedimiento.",o:"Si no mediste la luz, no sabes si cumples."},
+  {t:"Interpretación incorrecta",img:"error-interpretacion",e:"confundir manchas de fondo con indicaciones relevantes.",c:"se rechazan piezas buenas o se aceptan piezas con discontinuidades.",s:"analizar forma, tamaño, continuidad y origen. Ante la duda, limpiar y repetir el ensayo según el procedimiento.",o:"No toda indicación es una discontinuidad."}
+];
+function errorSemana(){
+  const d=new Date(), semana=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7), x=ERRORES[semana%ERRORES.length];
+  return `<section class="card semana"><span class="badge"><i>!</i>EL ERROR DE LA SEMANA</span><h3>${x.t}</h3><div class="error-img"><img src="img/${x.img}.webp" alt="${x.t}"><span class="asino">✕ ASÍ NO</span></div>
+  <div class="caja"><p><b>ERROR:</b> ${x.e}</p><p><b>Consecuencia:</b> ${x.c}</p></div><div class="caja si"><p><b>SOLUCIÓN:</b> ${x.s}</p></div><div class="ojo"><b>OJO</b>${x.o}</div>
+  <button class="btn" data-course="PT">Estudiar PT</button></section>`;
+}
+
 function homeView(){
   const hi=S.name?`Hola, ${esc(S.name)}`:"Aprende ensayos no destructivos";
   return `<header class="top"><div class="brand"><div class="mark">ISC</div><div><div class="eyebrow">Inspección Soldadura Chile</div><strong>Academia NDT</strong></div></div><span class="pill">GRATIS</span></header>
   <div class="demo">Prototipo para validar. Contenido de ejemplo pendiente de revisión técnica.</div>
-  <section class="stack"><h1>${hi}</h1><p class="muted">Lecciones cortas, preguntas tipo examen y práctica con indicaciones reales. Para quien parte en el rubro y para quien prepara su Nivel I o II.</p></section>
+  <section class="stack"><h1>${hi}</h1><div class="hero"><img src="img/portada.webp" alt="Inspector revisando una soldadura con linterna y regla"><div>Aprende a ver lo que otros no ven</div></div><p class="muted">Lecciones cortas, preguntas tipo examen y práctica con indicaciones reales. Para quien parte en el rubro y para quien prepara su Nivel I o II.</p></section>
   <section class="stats"><div class="stat"><b>${Object.keys(S.done).length}</b><span>lecciones</span></div><div class="stat"><b>${S.answers}</b><span>respuestas</span></div><div class="stat"><b>${S.answers?Math.round(100*S.correct/S.answers):0}%</b><span>aciertos</span></div></section>
   <section class="stack"><div class="eyebrow">Sigue aprendiendo</div>${routeCard("VT")}${routeCard("PT")}</section>
+  ${errorSemana()}
   <section class="card"><h3>Simulador de examen</h3><p class="muted">Practica con preguntas tipo examen de VT, PT, MT, UT y RT, o haz un examen con tiempo.</p><button class="btn" data-go="sim">Abrir simulador</button></section>
   <section class="card"><h3>Simuladores virtuales UT</h3><p class="muted">Haz ultrasónico, equipo UT con A-scan y Phased Array: ajusta y mira qué pasa.</p><button class="btn" data-go="practice">Abrir simuladores</button></section>
   <section class="card"><h3>Práctica rápida</h3><p class="muted">Identifica discontinuidades e indicaciones en ${PRACTICE.length} casos.</p><button class="btn" data-go="practice">Empezar práctica</button></section>`;
@@ -364,7 +379,7 @@ function lessonView(c,i){
 function quizView(){
   const q=view.quiz, set=q.set, item=set[q.i];
   if(q.i>=set.length){
-    const C=2*Math.PI*60; return `<section class="stack"><div class="eyebrow">Resultado</div><svg class="ring" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="60"/><circle class="fg" cx="70" cy="70" r="60" stroke-dasharray="${C}" style="stroke-dashoffset:${C}" data-to="${C*(1-q.ok/set.length)}"/><text x="70" y="80" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="34" font-weight="700" style="fill:var(--ink)"><tspan class="score" data-to="${q.ok}">0</tspan>/${set.length}</text></svg><h1>${q.ok} de ${set.length} correctas</h1><p class="muted">${q.ok===set.length?"Dominas este bloque.":"Revisa las explicaciones y vuelve a intentarlo."}</p></section><div class="row"><button class="btn" data-retry>Repetir</button><button class="btn ghost" data-back>Volver</button></div>`;
+    const C=2*Math.PI*60; return `<section class="stack"><div class="eyebrow">Resultado</div><svg class="ring" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="60"/><circle class="fg" cx="70" cy="70" r="60" stroke-dasharray="${C}" style="stroke-dashoffset:${C}" data-to="${C*(1-q.ok/set.length)}"/><text x="70" y="80" text-anchor="middle" font-family="Inter,sans-serif" font-size="34" font-weight="700" style="fill:var(--ink)"><tspan class="score" data-to="${q.ok}">0</tspan>/${set.length}</text></svg><h1>${q.ok} de ${set.length} correctas</h1><p class="muted">${q.ok===set.length?"Dominas este bloque.":"Revisa las explicaciones y vuelve a intentarlo."}</p></section><div class="row"><button class="btn" data-retry>Repetir</button><button class="btn ghost" data-back>Volver</button></div>`;
   }
   const answered=q.picked!==undefined;
   return `<button class="back" data-back>‹ Salir</button><div class="progress-dots">${set.map((_,k)=>`<i class="${k<=q.i?"on":""}"></i>`).join("")}</div>

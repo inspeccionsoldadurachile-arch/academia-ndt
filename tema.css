@@ -1,0 +1,59 @@
+/* Tema visual "El error de la semana" · Inspección Soldadura Chile.
+   Solo cambia la apariencia. Para volver al diseño anterior, quita la línea que enlaza este archivo en index.html. */
+:root:root{
+  --bg:#f3f7fd;--surface:#fff;--ink:#0b1f3a;--muted:#526478;--line:#d5e0ee;
+  --dye:#d9252b;--dye-soft:#fde9e9;--steel:#0b1f3a;--ok:#0b7d44;--ok-soft:#def4e8;--bad:#d9252b;--bad-soft:#fde9e9;
+  --weld:#8b98a3;--metal:#c4ccd3;--dev:#fff;--orange:#ff7a00;--on-orange:#0b1f3a;--bar:#0b1f3a;--shadow:0 2px 10px #0b1f3a18;
+  --display:Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){
+  --bg:#081526;--surface:#10233c;--ink:#eaf1fa;--muted:#a5b5c9;--line:#25405f;
+  --dye:#ff6b6f;--dye-soft:#3b1d28;--steel:#9cc3ea;--ok:#5fd699;--ok-soft:#12382c;--bad:#ff8a80;--bad-soft:#3b1d28;
+  --weld:#6c7a85;--metal:#3a4852;--dev:#e4e8eb;--bar:#1a3556;--shadow:none;color-scheme:dark}}
+h1,h2,h3{font-weight:800;letter-spacing:-.022em}
+h1{font-size:1.8rem;line-height:1.1}h2{font-size:1.32rem;line-height:1.22}h3{font-size:1.08rem}
+h1::after{content:"";display:block;width:56px;height:5px;border-radius:9px;background:var(--orange);margin-top:10px}
+.mark,.badge{background:var(--bar);color:#fff}
+.mark{border-radius:50%;font-size:.82rem;font-weight:800;box-shadow:inset 0 0 0 3px var(--orange)}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 15px 5px 5px;font-weight:700;font-size:.82rem}
+.badge i{width:25px;height:25px;border-radius:50%;background:var(--orange);color:var(--on-orange);display:grid;place-items:center;font-style:normal;font-weight:900}
+.card,.route,.lesson,.stat,.figure,.lab-tool{border-radius:16px;box-shadow:var(--shadow)}
+.route .code,.lab-tool .ic{background:var(--bar)!important;color:#fff!important;font-weight:800;border-radius:12px;box-shadow:inset 0 -4px 0 var(--orange)}
+.route .code{font-size:1.2rem}
+.stat b{font-weight:800;font-size:1.45rem;letter-spacing:-.02em}
+.bar{height:7px}.bar span{background:var(--orange)}
+.btn{background:var(--orange);color:var(--on-orange);font-weight:800;border-radius:12px;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.chip.on,.seg button.on{background:var(--bar);color:#fff;border-color:var(--bar)}
+.progress-dots i{height:6px;border-radius:9px}.progress-dots i.on{background:var(--orange)}
+.opt{border-width:2px;border-radius:13px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:48px}
+.opt.right::after,.opt.wrong::after{margin-left:auto;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.85rem}
+.opt.right::after{content:"✓";background:#0b7d44}.opt.wrong::after{content:"✕";background:#d9252b}
+.opt.sel{border-color:var(--orange);box-shadow:none;background:color-mix(in srgb,var(--orange) 10%,var(--surface))}
+.feedback{border-left:4px solid var(--ok);border-radius:12px;background:var(--ok-soft);padding:12px 14px}
+.feedback strong{color:var(--ok);text-transform:uppercase}
+.feedback.no{border-color:var(--bad);background:var(--bad-soft)}.feedback.no strong{color:var(--bad)}
+.key,.ojo{background:var(--bar);color:#fff;border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.5}
+.key b{color:#fff}
+.key>b:first-child,.ojo>b:first-child{display:inline-block;background:var(--orange);color:var(--on-orange);border-radius:99px;padding:1px 12px;margin-right:6px;font-weight:800}
+.photo img,.photo-q img{border-radius:12px}
+nav.tabs button.on{font-weight:800}
+nav.tabs button::after{display:none}
+nav.tabs button svg{box-sizing:content-box;padding:4px 15px;border-radius:99px}
+nav.tabs button.on svg{background:var(--orange);color:var(--on-orange);transform:none}
+.hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:210px;object-fit:cover;object-position:50% 35%}
+.hero div{position:absolute;inset:auto 0 0;padding:52px 16px 14px;color:#fff;background:linear-gradient(transparent,#0b1f3af2);font-weight:700;font-size:1.02rem;line-height:1.35}
+.error-img{position:relative}.error-img img{display:block;width:100%;height:190px;object-fit:cover;border-radius:13px}
+.asino{position:absolute;left:10px;top:10px;background:#d9252b;color:#fff;border-radius:99px;padding:4px 13px;font-weight:800;font-size:.85rem}
+.caja{border-left:4px solid var(--bad);background:var(--bad-soft);border-radius:12px;padding:11px 13px;font-size:.92rem;line-height:1.45}
+.caja b{color:var(--bad)}.caja p+p{margin-top:6px}
+.caja.si{border-color:var(--ok);background:var(--ok-soft)}.caja.si b{color:var(--ok)}
+@media (min-width:1000px){
+  h1{font-size:2.3rem}
+  nav.tabs button svg{padding:4px 9px}
+  .hero img{height:320px}
+  .app[data-v=home]>.card.semana{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;align-items:start}
+  .card.semana .badge,.card.semana h3{grid-column:1/-1}.card.semana .error-img{grid-row:span 4}.card.semana .error-img img{height:300px}
+}
+.mark{flex:none}
+.badge{justify-self:start}
